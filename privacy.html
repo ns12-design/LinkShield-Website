@@ -51,9 +51,9 @@ The analysis results are returned to the Gmail add-on.
 <h2>Privacy Protection During Threat-Intelligence Checks</h2>
 <p>
 If a URL contains query parameters or a fragment, the current backend
-skips the external URLhaus lookup to avoid transmitting those potentially
-sensitive URL components to the threat-intelligence service.
-The URL may still undergo basic local heuristic analysis by the backend.
+skips the entire external URLhaus lookup for that URL. This helps avoid
+sending potentially sensitive URL information to the threat-intelligence
+service. The URL may still undergo heuristic analysis by the backend.
 A skipped lookup does not mean that the URL is safe.
 </p>
 
