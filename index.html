@@ -1,37 +1,1057 @@
+
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="LinkShield helps Gmail users inspect individual email links using URL indicators and URLhaus threat intelligence.">
-<title>LinkShield — Gmail Link Protection</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="description" content="LinkShield is a Gmail-integrated cybersecurity project that analyses individual email URLs using Python-based heuristic detection and URLhaus threat intelligence.">
+
+<title>LinkShield — Gmail Integrated Link Security</title>
+
 <style>
-:root{--navy:#173b57;--green:#21a179;--ink:#182a38;--muted:#617282;--bg:#f5f8fa;--line:#e1e9ee}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--ink);line-height:1.65}
-header{background:var(--navy);color:white;padding:20px 7%;display:flex;justify-content:space-between;align-items:center}
-.brand{font-size:1.4rem;font-weight:800}.brand span{color:#70dfb8}nav a{color:white;text-decoration:none;margin-left:20px}
-.hero{background:linear-gradient(135deg,#173b57,#205b68);color:white;padding:85px 7%}.inner,main{max-width:1080px;margin:auto}
-.eyebrow{color:#9de5cb;letter-spacing:2px;text-transform:uppercase;font-weight:bold;font-size:.8rem}
-h1{font-size:clamp(2.5rem,6vw,4.5rem);line-height:1.08;max-width:800px;margin:18px 0}
-.hero p{font-size:1.15rem;max-width:700px;color:#e2edf0}.pill{display:inline-block;background:#dff7ee;color:#12664f;border-radius:30px;padding:7px 14px;font-weight:bold;font-size:.85rem}
-section{padding:62px 7%}h2{color:var(--navy);font-size:2rem;margin:0 0 12px}.lead{color:var(--muted);max-width:760px}
-.cards,.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:28px}
-.card{border:1px solid var(--line);border-radius:16px;padding:23px}.card h3,.steps h3{color:var(--navy)}
-.steps .card{background:var(--bg)}.note{background:#fff8e8;border-left:4px solid #d99a26;padding:17px 20px;border-radius:8px;margin-top:25px}
-a{color:#147a62}footer{background:#102c40;color:#d9e5eb;padding:30px 7%}.small{font-size:.9rem}
-@media(max-width:600px){header{display:block}nav{margin-top:12px}nav a{margin:0 14px 0 0}}
-</style></head><body>
-<header><div class="brand">Link<span>Shield</span></div><nav><a href="#features">Features</a><a href="#how">How it works</a><a href="privacy.html">Privacy</a></nav></header>
-<div class="hero"><div class="inner"><div class="eyebrow">Gmail-integrated link protection</div>
-<h1>Pause. Inspect. Click with more context.</h1>
-<p>LinkShield helps Gmail users examine individual URLs found in an email. It combines basic URL indicators with URLhaus threat-intelligence results and presents a readable risk assessment inside Gmail.</p>
-<span class="pill">An assistive security tool — not a guarantee of safety</span></div></div>
-<main><section id="features"><h2>What LinkShield does</h2><p class="lead">LinkShield adds an analysis step to the email-reading workflow, helping users notice signals that may deserve a closer look.</p>
-<div class="cards">
-<div class="card"><h3>🔎 Individual link extraction</h3><p>Finds website URLs in the currently opened Gmail message and presents them separately for analysis.</p></div>
-<div class="card"><h3>🧭 Heuristic URL checks</h3><p>Checks basic indicators such as HTTPS usage, IP-address hosts, the @ symbol and selected suspicious keywords.</p></div>
-<div class="card"><h3>🛡️ Threat-intelligence lookup</h3><p>Queries URLhaus to check whether a URL is listed in its threat-intelligence database.</p></div>
-<div class="card"><h3>📋 Readable risk report</h3><p>Combines available results into a per-link report shown in the LinkShield Gmail add-on.</p></div></div></section>
-<section id="how" style="background:#f5f8fa"><h2>How it works</h2><p class="lead">A simple flow from an opened email to an informed decision.</p>
-<div class="steps"><div class="card"><h3>1. Open an email</h3><p>Open a Gmail message containing website links.</p></div><div class="card"><h3>2. Choose a link</h3><p>LinkShield lists detected links and lets you request an analysis for an individual URL.</p></div><div class="card"><h3>3. Review the report</h3><p>The backend checks basic URL indicators and queries URLhaus, then returns a risk assessment.</p></div></div>
-<div class="note"><strong>Important:</strong> A URL marked “NOT_LISTED” was not found in the URLhaus database at the time of the check. This does not prove that the URL is safe. LinkShield displays warnings and cannot block Gmail’s native link-click action.</div></section>
-<section><h2>Designed to add context, not certainty</h2><p class="lead">No automated URL check can guarantee that a website is safe. Verify unexpected requests, avoid sharing passwords or verification codes through suspicious links, and use your judgement before visiting a website.</p><p><a href="privacy.html">Read the LinkShield Privacy Policy</a></p></section></main>
-<footer><strong>LinkShield</strong><p class="small">Gmail Integrated Link Protection System</p><p class="small">For support, use the developer contact information shown in the Google Workspace Marketplace listing.</p></footer>
-</body></html>
+:root {
+  --navy: #173b57;
+  --navy-dark: #102c40;
+  --green: #21a179;
+  --ink: #182a38;
+  --muted: #617282;
+  --bg: #f5f8fa;
+  --line: #e1e9ee;
+  --white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: var(--ink);
+  line-height: 1.65;
+  background: var(--white);
+}
+
+header {
+  background: var(--navy-dark);
+  color: white;
+  padding: 18px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.brand {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: .3px;
+}
+
+.brand span {
+  color: #70dfb8;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: .94rem;
+}
+
+nav a:hover {
+  color: #70dfb8;
+}
+
+.hero {
+  background: linear-gradient(135deg, #173b57, #205b68);
+  color: white;
+  padding: 88px 7%;
+}
+
+.inner,
+main {
+  max-width: 1120px;
+  margin: auto;
+}
+
+.eyebrow {
+  color: #9de5cb;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: bold;
+  font-size: .8rem;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.08;
+  max-width: 850px;
+  margin: 18px 0;
+}
+
+.hero p {
+  font-size: 1.15rem;
+  max-width: 750px;
+  color: #e2edf0;
+}
+
+.pill {
+  display: inline-block;
+  background: #dff7ee;
+  color: #12664f;
+  border-radius: 30px;
+  padding: 7px 14px;
+  font-weight: bold;
+  font-size: .85rem;
+  margin-top: 10px;
+}
+
+.hero-links {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.hero-links a {
+  display: inline-block;
+  text-decoration: none;
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+  background: white;
+  color: var(--navy);
+}
+
+.hero-links a.secondary {
+  background: transparent;
+  color: white;
+  border: 1px solid #a9c6d0;
+}
+
+section {
+  padding: 66px 7%;
+  scroll-margin-top: 20px;
+}
+
+section.alt {
+  background: var(--bg);
+}
+
+h2 {
+  color: var(--navy);
+  font-size: 2rem;
+  line-height: 1.2;
+  margin: 0 0 12px;
+}
+
+h3 {
+  color: var(--navy);
+  line-height: 1.3;
+}
+
+.lead {
+  color: var(--muted);
+  max-width: 800px;
+}
+
+.cards,
+.steps,
+.architecture-flow,
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 23px;
+  background: white;
+}
+
+.card h3 {
+  margin: 8px 0;
+}
+
+.card p {
+  color: var(--muted);
+  margin-bottom: 0;
+}
+
+.steps .card {
+  background: var(--bg);
+}
+
+.icon {
+  font-size: 1.6rem;
+}
+
+.tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #eaf7f2;
+  color: #12664f;
+  font-size: .78rem;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+/* System Architecture */
+
+.architecture-flow {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.architecture-step {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.architecture-number {
+  display: inline-block;
+  background: var(--navy);
+  color: white;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  text-align: center;
+  line-height: 32px;
+  font-weight: bold;
+}
+
+.architecture-step h3 {
+  margin: 12px 0 7px;
+}
+
+.architecture-step p {
+  color: var(--muted);
+  font-size: .92rem;
+  margin: 0;
+}
+
+.architecture-note {
+  margin-top: 24px;
+  padding: 18px 20px;
+  background: #eaf7f2;
+  border-left: 4px solid var(--green);
+  border-radius: 8px;
+  color: #24483e;
+}
+
+/* Technology */
+
+.tech-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.tech-card strong {
+  display: block;
+  color: var(--navy);
+  font-size: 1.05rem;
+  margin-bottom: 5px;
+}
+
+.tech-card p {
+  color: var(--muted);
+  margin: 0;
+  font-size: .92rem;
+}
+
+/* Detection methodology */
+
+.method-list {
+  padding-left: 22px;
+  color: var(--muted);
+}
+
+.method-list li {
+  margin-bottom: 10px;
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.score-card {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+
+.score-card strong {
+  display: block;
+  font-size: 1.3rem;
+  color: var(--navy);
+}
+
+.score-card span {
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+/* Notes and links */
+
+.note {
+  background: #fff8e8;
+  border-left: 4px solid #d99a26;
+  padding: 18px 20px;
+  border-radius: 8px;
+  margin-top: 25px;
+}
+
+.info-note {
+  background: #eaf7f2;
+  border-left: 4px solid var(--green);
+  padding: 18px 20px;
+  border-radius: 8px;
+  margin-top: 22px;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.project-links a {
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px 16px;
+  color: var(--navy);
+  font-weight: bold;
+  background: white;
+}
+
+a {
+  color: #147a62;
+}
+
+footer {
+  background: var(--navy-dark);
+  color: #d9e5eb;
+  padding: 34px 7%;
+}
+
+footer a {
+  color: #9de5cb;
+}
+
+.small {
+  font-size: .9rem;
+}
+
+@media(max-width:650px) {
+  header {
+    display: block;
+  }
+
+  nav {
+    margin-top: 14px;
+    gap: 12px;
+  }
+
+  nav a {
+    font-size: .88rem;
+  }
+
+  .hero {
+    padding-top: 65px;
+    padding-bottom: 65px;
+  }
+
+  section {
+    padding: 48px 7%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">Link<span>Shield</span></div>
+
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#technology">Technology</a>
+    <a href="#detection">Detection</a>
+    <a href="#how">Workflow</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+
+<div class="hero">
+  <div class="inner">
+
+    <div class="eyebrow">Gmail-integrated cybersecurity project</div>
+
+    <h1>Pause. Inspect. Click with more context.</h1>
+
+    <p>
+      LinkShield is a Gmail-integrated link analysis system that helps
+      users examine individual URLs found in email messages. It combines
+      Python-based heuristic analysis with available URLhaus
+      threat-intelligence results to present understandable risk reports
+      inside Gmail.
+    </p>
+
+    <span class="pill">
+      An assistive security tool — not a guarantee of safety
+    </span>
+
+    <div class="hero-links">
+      <a href="#architecture">Explore the Architecture</a>
+      <a class="secondary"
+         href="https://github.com/ns12-design/LinkShield">
+        View Source Code
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<main>
+
+<!-- FEATURES -->
+
+<section id="features">
+
+  <h2>What LinkShield does</h2>
+
+  <p class="lead">
+    LinkShield adds an individual URL inspection step to the
+    Gmail-reading workflow. It helps users identify suspicious
+    indicators before deciding whether to proceed.
+  </p>
+
+  <div class="cards">
+
+    <div class="card">
+      <div class="icon">🔎</div>
+      <h3>Individual Link Extraction</h3>
+      <p>
+        Extracts HTTP and HTTPS website URLs from the currently
+        opened Gmail message and presents detected links separately.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🧭</div>
+      <h3>Heuristic URL Analysis</h3>
+      <p>
+        Examines URL characteristics such as HTTPS usage, IP-address
+        hosts, embedded credentials, suspicious keywords and
+        potentially misleading domain names.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🛡️</div>
+      <h3>Threat Intelligence</h3>
+      <p>
+        Uses URLhaus for eligible external threat-intelligence
+        lookups and incorporates the available result into
+        the risk assessment.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="icon">📋</div>
+      <h3>Readable Risk Reports</h3>
+      <p>
+        Combines heuristic indicators and available threat
+        information into a per-link report displayed through
+        the Gmail add-on.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+
+<section id="architecture" class="alt">
+
+  <h2>System Architecture</h2>
+
+  <p class="lead">
+    LinkShield uses a Gmail add-on connected to a Python Flask
+    backend. The backend validates analysis requests, evaluates
+    URL characteristics, performs eligible threat-intelligence
+    checks and prepares a risk report.
+  </p>
+
+  <div class="architecture-flow">
+
+    <div class="architecture-step">
+      <span class="architecture-number">1</span>
+      <h3>Gmail Message</h3>
+      <p>
+        The user opens a Gmail message containing website links.
+        The add-on accesses the current message to identify URLs.
+      </p>
+    </div>
+
+    <div class="architecture-step">
+      <span class="architecture-number">2</span>
+      <h3>Google Apps Script</h3>
+      <p>
+        The Gmail add-on extracts and presents individual links.
+        The user selects a URL and requests its analysis.
+      </p>
+    </div>
+
+    <div class="architecture-step">
+      <span class="architecture-number">3</span>
+      <h3>Flask REST API</h3>
+      <p>
+        The Python backend receives the selected URL through
+        the protected analysis endpoint and validates the request.
+      </p>
+    </div>
+
+    <div class="architecture-step">
+      <span class="architecture-number">4</span>
+      <h3>Python URL Analyzer</h3>
+      <p>
+        The analysis engine checks URL structure, domain
+        characteristics and suspicious indicators, then
+        calculates a heuristic risk score.
+      </p>
+    </div>
+
+    <div class="architecture-step">
+      <span class="architecture-number">5</span>
+      <h3>URLhaus Lookup</h3>
+      <p>
+        Eligible URLs may be checked against URLhaus.
+        URLs containing query parameters or fragments
+        are skipped for this external lookup.
+      </p>
+    </div>
+
+    <div class="architecture-step">
+      <span class="architecture-number">6</span>
+      <h3>Risk Assessment</h3>
+      <p>
+        The backend combines available analysis results
+        to determine the final risk classification and
+        prepare a report.
+      </p>
+    </div>
+
+    <div class="architecture-step">
+      <span class="architecture-number">7</span>
+      <h3>Database Storage</h3>
+      <p>
+        Scan history and security report information can
+        be saved using the configured database storage
+        system.
+      </p>
+    </div>
+
+    <div class="architecture-step">
+      <span class="architecture-number">8</span>
+      <h3>Gmail Risk Report</h3>
+      <p>
+        The analysis response is returned to the Gmail
+        add-on, where the user can review the report
+        and its warnings.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="architecture-note">
+    <strong>Architecture note:</strong>
+    The backend is hosted on Render. Database storage supports
+    configurable MySQL and TiDB connections. Database persistence
+    is separate from the URL analysis response.
+  </div>
+
+</section>
+
+<!-- TECHNOLOGY STACK -->
+
+<section id="technology">
+
+  <h2>Technology Stack</h2>
+
+  <p class="lead">
+    The project combines a browser-based email environment,
+    a Python backend, external threat intelligence and
+    relational database storage.
+  </p>
+
+  <div class="tech-grid">
+
+    <div class="tech-card">
+      <strong>Python</strong>
+      <p>
+        Implements URL parsing, heuristic checks,
+        risk scoring and backend analysis logic.
+      </p>
+    </div>
+
+    <div class="tech-card">
+      <strong>Flask</strong>
+      <p>
+        Provides the REST API used by the Gmail add-on
+        to submit URLs for analysis.
+      </p>
+    </div>
+
+    <div class="tech-card">
+      <strong>Google Apps Script</strong>
+      <p>
+        Powers the contextual Gmail add-on interface,
+        URL extraction and report presentation.
+      </p>
+    </div>
+
+    <div class="tech-card">
+      <strong>HTML & CSS</strong>
+      <p>
+        Used to build the LinkShield project website
+        and its responsive interface.
+      </p>
+    </div>
+
+    <div class="tech-card">
+      <strong>MySQL & TiDB</strong>
+      <p>
+        Supported database systems for storing
+        scan history and security report information.
+      </p>
+    </div>
+
+    <div class="tech-card">
+      <strong>URLhaus</strong>
+      <p>
+        External threat-intelligence service used
+        for eligible URL lookups.
+      </p>
+    </div>
+
+    <div class="tech-card">
+      <strong>Render</strong>
+      <p>
+        Hosts the deployed Python Flask backend
+        and exposes its API endpoint.
+      </p>
+    </div>
+
+    <div class="tech-card">
+      <strong>GitHub</strong>
+      <p>
+        Hosts the project source repositories
+        and website source code.
+      </p>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- DETECTION METHODOLOGY -->
+
+<section id="detection" class="alt">
+
+  <h2>URL Detection Methodology</h2>
+
+  <p class="lead">
+    LinkShield uses rule-based heuristic analysis to identify
+    URL characteristics that may be associated with suspicious
+    or misleading links. Each detected indicator contributes
+    to a risk score.
+  </p>
+
+  <div class="card">
+
+    <h3>Indicators examined</h3>
+
+    <ul class="method-list">
+      <li>
+        <strong>HTTPS usage:</strong>
+        Identifies URLs that do not use HTTPS.
+      </li>
+
+      <li>
+        <strong>IP-address hosts:</strong>
+        Checks whether a URL uses an IP address instead of
+        a conventional domain name.
+      </li>
+
+      <li>
+        <strong>Embedded credentials:</strong>
+        Detects username or password information embedded
+        in the URL authority.
+      </li>
+
+      <li>
+        <strong>Suspicious keywords:</strong>
+        Examines selected terms such as login, verify,
+        password, account and update.
+      </li>
+
+      <li>
+        <strong>Brand impersonation:</strong>
+        Checks for trusted brand names appearing in
+        domains that do not match the expected registered domain.
+      </li>
+
+      <li>
+        <strong>Punycode and lookalike patterns:</strong>
+        Identifies certain domain representations and
+        common character substitutions that may be misleading.
+      </li>
+
+      <li>
+        <strong>URL structure:</strong>
+        Validates supported URL schemes, hostname
+        structure and other URL characteristics.
+      </li>
+    </ul>
+
+  </div>
+
+  <h3 style="margin-top:30px">Heuristic Risk Score</h3>
+
+  <p class="lead">
+    The basic heuristic engine calculates a score from
+    0 to 100. The score is used to assign an initial
+    risk category.
+  </p>
+
+  <div class="score-grid">
+
+    <div class="score-card">
+      <strong>0–19</strong>
+      <span>LOW INDICATORS</span>
+    </div>
+
+    <div class="score-card">
+      <strong>20–49</strong>
+      <span>MEDIUM</span>
+    </div>
+
+    <div class="score-card">
+      <strong>50–100</strong>
+      <span>HIGH</span>
+    </div>
+
+  </div>
+
+  <div class="note">
+    <strong>Important distinction:</strong>
+    These ranges describe the basic heuristic score.
+    The final risk classification can also depend on
+    URLhaus results and threat-intelligence availability.
+    A low heuristic score does not prove that a URL is safe.
+  </div>
+
+</section>
+
+<!-- WORKFLOW -->
+
+<section id="how">
+
+  <h2>How LinkShield Works</h2>
+
+  <p class="lead">
+    The user remains in control throughout the analysis process.
+    LinkShield provides additional information to support
+    a more informed decision.
+  </p>
+
+  <div class="steps">
+
+    <div class="card">
+      <h3>1. Open an Email</h3>
+      <p>
+        Open a Gmail message containing website links.
+        The LinkShield contextual add-on becomes available.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>2. Select a Link</h3>
+      <p>
+        Review the extracted URLs and choose the
+        individual link that needs inspection.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>3. Request Analysis</h3>
+      <p>
+        The selected URL is submitted to the
+        authenticated LinkShield backend.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>4. Review the Report</h3>
+      <p>
+        Examine the risk category, score,
+        detected indicators and available
+        threat-intelligence information.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="note">
+    <strong>Important:</strong>
+    A URL marked "NOT_LISTED" was not found in the
+    URLhaus database during the lookup. This does not
+    prove that the URL is safe. LinkShield cannot intercept
+    or block Gmail's native link-click action.
+  </div>
+
+</section>
+
+<!-- BACKEND AND SECURITY -->
+
+<section class="alt" id="backend">
+
+  <h2>Backend & Security</h2>
+
+  <p class="lead">
+    The backend is designed to receive analysis requests
+    from the Gmail add-on and process them through a
+    protected API.
+  </p>
+
+  <div class="cards">
+
+    <div class="card">
+      <h3>API Authentication</h3>
+      <p>
+        The analysis endpoint checks an API key supplied
+        through the request header before processing
+        an analysis request.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Input Validation</h3>
+      <p>
+        The backend validates incoming JSON data and
+        applies URL-count, URL-length and request-size
+        limits.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Database Handling</h3>
+      <p>
+        Scan history and security reports can be stored
+        using configured database connections.
+        Database errors are handled separately from
+        the analysis response.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>External Lookup Controls</h3>
+      <p>
+        URLs containing query parameters or fragments
+        are skipped for URLhaus lookup by the current
+        backend implementation.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="info-note">
+    LinkShield is an assistive URL-analysis project.
+    It does not guarantee detection of every malicious
+    link, and its findings should not replace independent
+    security checks.
+  </div>
+
+</section>
+
+<!-- DEVELOPMENT -->
+
+<section id="development">
+
+  <h2>Project Development</h2>
+
+  <p class="lead">
+    LinkShield is developed as a software project with
+    separate components for Gmail integration, backend
+    processing, URL analysis, database storage and
+    project documentation.
+  </p>
+
+  <div class="cards">
+
+    <div class="card">
+      <h3>Gmail Integration</h3>
+      <p>
+        Google Apps Script implements the contextual
+        Gmail add-on and communicates with the backend.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Backend Development</h3>
+      <p>
+        Python and Flask handle authenticated analysis
+        requests and coordinate the analysis modules.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Analysis Engine</h3>
+      <p>
+        The URL analyzer applies rule-based checks
+        and calculates heuristic risk scores.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Data Management</h3>
+      <p>
+        Database modules manage scan history
+        and security report persistence.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="project-links">
+
+    <a href="https://github.com/ns12-design/LinkShield"
+       target="_blank" rel="noopener noreferrer">
+      Main Backend Repository ↗
+    </a>
+
+    <a href="https://github.com/ns12-design/LinkShield-Website"
+       target="_blank" rel="noopener noreferrer">
+      Website Repository ↗
+    </a>
+
+    <a href="https://linkshield-2.onrender.com"
+       target="_blank" rel="noopener noreferrer">
+      Backend Status ↗
+    </a>
+
+  </div>
+
+</section>
+
+<!-- LIMITATIONS -->
+
+<section class="alt" id="limitations">
+
+  <h2>Security Limitations</h2>
+
+  <p class="lead">
+    Responsible security tools must communicate their
+    limitations clearly. LinkShield provides indicators,
+    not absolute security guarantees.
+  </p>
+
+  <div class="card">
+
+    <ul class="method-list">
+      <li>
+        A URL with a low risk score may still be malicious.
+      </li>
+
+      <li>
+        A URL not listed by URLhaus is not necessarily safe.
+      </li>
+
+      <li>
+        External threat-intelligence checks may be unavailable
+        or skipped for privacy-related reasons.
+      </li>
+
+      <li>
+        Heuristic detection cannot identify every phishing
+        or malicious URL.
+      </li>
+
+      <li>
+        LinkShield does not block Gmail's native link-click action.
+      </li>
+
+      <li>
+        Users should independently verify unexpected requests
+        for passwords, payment details and verification codes.
+      </li>
+    </ul>
+
+  </div>
+
+  <p style="margin-top:24px">
+    <a href="privacy.html">Read the LinkShield Privacy Policy →</a>
+  </p>
+
+</section>
+
+</main>
+
+<footer>
+
+  <strong>LinkShield</strong>
+
+  <p class="small">
+    Gmail Integrated Link Protection System
+  </p>
+
+  <p class="small">
+    A software development project combining Gmail integration,
+    Python-based URL analysis and threat intelligence.
+  </p>
+
+  <p class="small">
+    <a href="privacy.html">Privacy Policy</a>
+    &nbsp; | &nbsp;
+    <a href="https://github.com/ns12-design/LinkShield">
+      GitHub Repository
+    </a>
+  </p>
+
+  <p class="small">
+    For project-related questions, use the developer
+    contact information published in the relevant listing.
+  </p>
+
+</footer>
+
+</body>
+</html>
